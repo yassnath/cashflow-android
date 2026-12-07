@@ -23,11 +23,14 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.HelpOutline
 import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import kotlinx.coroutines.delay
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -179,6 +182,12 @@ fun AlertModal(
   onDismiss: () -> Unit,
 ) {
   val colors = LocalAppColors.current
+
+  LaunchedEffect(alertMessage) {
+    delay(2600L)
+    onDismiss()
+  }
+
   Box(
     modifier = Modifier
       .fillMaxSize()
@@ -193,6 +202,7 @@ fun AlertModal(
         .clip(RoundedCornerShape(18.dp))
         .background(colors.card)
         .border(1.dp, colors.accent.copy(alpha = 0.45f), RoundedCornerShape(18.dp))
+        .clickable { onDismiss() }
         .padding(horizontal = 14.dp, vertical = 12.dp),
     ) {
       Row(
@@ -232,17 +242,17 @@ fun AlertModal(
 
         Box(
           modifier = Modifier
-            .clip(RoundedCornerShape(8.dp))
-            .background(colors.accent)
-            .clickable { onDismiss() }
-            .padding(horizontal = 12.dp, vertical = 6.dp),
+            .size(28.dp)
+            .clip(CircleShape)
+            .background(colors.bg2)
+            .clickable { onDismiss() },
           contentAlignment = Alignment.Center,
         ) {
-          Text(
-            text = strings["ok"].ifBlank { "OK" },
-            color = colors.onGradient,
-            fontWeight = FontWeight.Bold,
-            fontSize = 12.sp,
+          Icon(
+            imageVector = Icons.Rounded.Close,
+            contentDescription = strings["close"].ifBlank { "Tutup" },
+            tint = colors.muted,
+            modifier = Modifier.size(16.dp),
           )
         }
       }

@@ -19,11 +19,14 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import kotlinx.coroutines.delay
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -306,6 +309,11 @@ fun GoalReachedPopup(
     strings["goal_reached_popup_income_balance"].ifBlank { "Target tabungan impian Anda telah berhasil tercapai!" }
   }
 
+  LaunchedEffect(sourceType) {
+    delay(3000L)
+    onDismiss()
+  }
+
   Dialog(
     onDismissRequest = onDismiss,
     properties = DialogProperties(usePlatformDefaultWidth = false),
@@ -327,6 +335,7 @@ fun GoalReachedPopup(
             color = if (isExpenseSource) colors.danger.copy(alpha = 0.4f) else Color(0xFF10B981).copy(alpha = 0.4f),
             shape = RoundedCornerShape(18.dp),
           )
+          .clickable { onDismiss() }
           .padding(14.dp),
       ) {
         Row(
@@ -366,17 +375,17 @@ fun GoalReachedPopup(
 
           Box(
             modifier = Modifier
-              .clip(RoundedCornerShape(8.dp))
-              .background(if (isExpenseSource) colors.danger else colors.accent)
-              .clickable { onDismiss() }
-              .padding(horizontal = 12.dp, vertical = 6.dp),
+              .size(28.dp)
+              .clip(CircleShape)
+              .background(colors.bg2)
+              .clickable { onDismiss() },
             contentAlignment = Alignment.Center,
           ) {
-            Text(
-              text = "OK",
-              color = if (isExpenseSource) colors.onDanger else colors.onGradient,
-              fontWeight = FontWeight.Bold,
-              fontSize = 12.sp,
+            Icon(
+              imageVector = Icons.Rounded.Close,
+              contentDescription = strings["close"].ifBlank { "Tutup" },
+              tint = colors.muted,
+              modifier = Modifier.size(16.dp),
             )
           }
         }
