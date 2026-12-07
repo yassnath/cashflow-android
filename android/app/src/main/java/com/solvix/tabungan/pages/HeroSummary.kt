@@ -60,10 +60,25 @@ fun HeroSummary(
       )
     }
     Spacer(modifier = Modifier.height(10.dp))
+    val theme = LocalThemeName.current
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-      StatRow(icon = "⬆️", label = strings["summary_income"], value = formatRupiah(incomeTotal), accentColor = incomeColor)
-      StatRow(icon = "⬇️", label = strings["summary_expense"], value = formatRupiah(expenseTotal), accentColor = expenseColor)
-      StatRow(icon = "✨", label = strings["summary_balance"], value = formatRupiah(incomeTotal - expenseTotal))
+      StatRow(
+        icon = themeSectionVisualIcon(theme, "arrow_up", "⬆️"),
+        label = strings["summary_income"],
+        value = formatRupiah(incomeTotal),
+        accentColor = incomeColor,
+      )
+      StatRow(
+        icon = themeSectionVisualIcon(theme, "arrow_down", "⬇️"),
+        label = strings["summary_expense"],
+        value = formatRupiah(expenseTotal),
+        accentColor = expenseColor,
+      )
+      StatRow(
+        icon = themeSectionVisualIcon(theme, "sparkles", "✨"),
+        label = strings["summary_balance"],
+        value = formatRupiah(incomeTotal - expenseTotal),
+      )
     }
   }
 }

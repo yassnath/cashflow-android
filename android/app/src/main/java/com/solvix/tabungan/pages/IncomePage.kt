@@ -90,7 +90,7 @@ fun IncomePage(
         categoriesList = CategoryManager.getIncomeCategories(context)
       }
       source = entry.sourceOrMethod
-      channel = entry.channelOrBank
+      channel = normalizeAccountName(entry.channelOrBank)
       note = entry.note
       receiptUri = entry.receiptUri
       editingTime = extractTime(entry.date)
@@ -145,7 +145,7 @@ fun IncomePage(
 
         val baseChannels = optionList(language, OptionList.IncomeChannels)
         val channelOptions = remember(baseChannels, customAccountsList) {
-          (baseChannels.filter { it != otherLabel } + customAccountsList + listOf(otherLabel)).distinct()
+          normalizeAccountOptions(baseChannels + customAccountsList, otherLabel)
         }
 
         AppDropdown(
@@ -249,12 +249,11 @@ fun IncomePage(
             }
 
             val finalChannel = if (channel == otherLabel && customChannelInput.isNotBlank()) {
-              val trimmed = customChannelInput.trim()
-              CustomAccountManager.addCustomAccount(context, trimmed)
+              val normalized = CustomAccountManager.addCustomAccount(context, customChannelInput)
               customAccountsList = CustomAccountManager.getCustomAccounts(context)
-              trimmed
+              normalized
             } else {
-              channel
+              normalizeAccountName(channel)
             }
 
             val timeFallback = editingTime ?: nowJakartaTime()

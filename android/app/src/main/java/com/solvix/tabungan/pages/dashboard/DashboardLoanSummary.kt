@@ -67,12 +67,22 @@ fun DashboardLoanSummary(
             .padding(14.dp),
           contentAlignment = Alignment.Center,
         ) {
-          Text(
-            text = "✨ " + strings["dashboard_no_loans"],
-            color = incomeColor,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = 13.sp,
-          )
+          Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+          ) {
+            ThemedIconView(
+              icon = themeSectionVisualIcon(LocalThemeName.current, "check", "✨"),
+              tint = incomeColor,
+              size = 16.dp,
+            )
+            Text(
+              text = strings["dashboard_no_loans"],
+              color = incomeColor,
+              fontWeight = FontWeight.SemiBold,
+              fontSize = 13.sp,
+            )
+          }
         }
       } else {
         Box(

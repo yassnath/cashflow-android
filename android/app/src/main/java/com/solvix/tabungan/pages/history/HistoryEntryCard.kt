@@ -38,9 +38,16 @@ fun EntryCard(
   val colors = LocalAppColors.current
   val isIncome = entry.type == EntryType.Income
   val isTransfer = entry.type == EntryType.Transfer
-  val icon = if (isTransfer) "🔁" else if (isIncome) "⬆️" else "⬇️"
+  val theme = LocalThemeName.current
+  val entryIcon = if (isTransfer) {
+    themeSectionVisualIcon(theme, "swap", "🔁")
+  } else if (isIncome) {
+    themeSectionVisualIcon(theme, "arrow_up", "⬆️")
+  } else {
+    themeSectionVisualIcon(theme, "arrow_down", "⬇️")
+  }
   val amountPrefix = if (isTransfer) "⇄ " else if (isIncome) "+ " else "- "
-  val isDark = isDarkTheme(LocalThemeName.current)
+  val isDark = isDarkTheme(theme)
   val amountColor = if (isTransfer) {
     if (isDark) Color(0xFF80D8FF) else Color(0xFF0288D1)
   } else if (isIncome) {
@@ -108,7 +115,11 @@ fun EntryCard(
               .background(badgeBg),
             contentAlignment = Alignment.Center,
           ) {
-            Text(text = icon, fontSize = 12.sp)
+            ThemedIconView(
+              icon = entryIcon,
+              tint = amountColor,
+              size = 16.dp,
+            )
           }
           Text(text = entry.category, fontWeight = FontWeight.Bold, color = colors.text)
         }
@@ -160,7 +171,11 @@ fun EntryCard(
           verticalAlignment = Alignment.CenterVertically,
           horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-          Text(text = "📎", fontSize = 11.sp)
+          ThemedIconView(
+            icon = themeSectionVisualIcon(theme, "attach", "📎"),
+            tint = colors.accent,
+            size = 14.dp,
+          )
           Text(
             text = "Lihat Foto Bukti Transfer / Struk",
             fontSize = 11.sp,

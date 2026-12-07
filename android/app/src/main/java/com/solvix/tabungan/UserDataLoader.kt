@@ -126,7 +126,7 @@ suspend fun fetchUserData(userId: String, authId: String): LoadedUserData {
     MoneyEntry(
       id = row.id, type = EntryType.Income, amount = row.amountInt, date = normalizedDate,
       category = row.category, note = row.note, sourceOrMethod = row.sourceOrMethod,
-      channelOrBank = row.channelOrBank, createdAt = row.createdAt,
+      channelOrBank = normalizeStoredAccountName(row.channelOrBank), createdAt = row.createdAt, receiptUri = row.receiptUrl,
     )
   }
 
@@ -137,7 +137,7 @@ suspend fun fetchUserData(userId: String, authId: String): LoadedUserData {
     MoneyEntry(
       id = row.id, type = EntryType.Expense, amount = row.amountInt, date = normalizedDate,
       category = row.category, note = row.note, sourceOrMethod = row.sourceOrMethod,
-      channelOrBank = row.channelOrBank, createdAt = row.createdAt,
+      channelOrBank = normalizeStoredAccountName(row.channelOrBank), createdAt = row.createdAt,
       receiptUri = row.receiptUrl,
     )
   }
@@ -148,8 +148,8 @@ suspend fun fetchUserData(userId: String, authId: String): LoadedUserData {
     if (normalizedDate != row.date && fallbackTime != null) pendingDateUpdates.add(row.id to normalizedDate)
     MoneyEntry(
       id = row.id, type = EntryType.Transfer, amount = row.amountInt, date = normalizedDate,
-      category = row.category.ifBlank { "Transfer" }, note = row.note, sourceOrMethod = row.sourceOrMethod,
-      channelOrBank = row.channelOrBank, createdAt = row.createdAt,
+      category = row.category.ifBlank { "Transfer" }, note = row.note, sourceOrMethod = normalizeStoredAccountName(row.sourceOrMethod),
+      channelOrBank = normalizeStoredAccountName(row.channelOrBank), createdAt = row.createdAt,
     )
   }
 

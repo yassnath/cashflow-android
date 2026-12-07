@@ -328,46 +328,48 @@ object SupabaseRepository {
   }
 
   suspend fun insertMoneyEntry(userId: String, entry: MoneyEntry) {
+    val canonicalEntry = normalizeMoneyEntryAccounts(entry)
     SupabaseClient.client
       .from("money_entries")
       .insert(
         buildJsonObject {
-          put("id", entry.id)
+          put("id", canonicalEntry.id)
           put("user_id", userId)
-          put("type", entry.type.name)
-          put("amount", entry.amount)
-          put("date", entry.date)
-          if (entry.createdAt.isNotBlank()) {
-            put("created_at", entry.createdAt)
+          put("type", canonicalEntry.type.name)
+          put("amount", canonicalEntry.amount)
+          put("date", canonicalEntry.date)
+          if (canonicalEntry.createdAt.isNotBlank()) {
+            put("created_at", canonicalEntry.createdAt)
           }
-          put("category", entry.category)
-          put("note", entry.note)
-          put("source_method", entry.sourceOrMethod)
-          put("channel_bank", entry.channelOrBank)
-          if (entry.receiptUri.isNotBlank()) {
-            put("receipt_url", entry.receiptUri)
+          put("category", canonicalEntry.category)
+          put("note", canonicalEntry.note)
+          put("source_method", canonicalEntry.sourceOrMethod)
+          put("channel_bank", canonicalEntry.channelOrBank)
+          if (canonicalEntry.receiptUri.isNotBlank()) {
+            put("receipt_url", canonicalEntry.receiptUri)
           }
         },
       )
   }
 
   suspend fun updateMoneyEntry(entry: MoneyEntry) {
+    val canonicalEntry = normalizeMoneyEntryAccounts(entry)
     SupabaseClient.client
       .from("money_entries")
       .update(
         buildJsonObject {
-          put("amount", entry.amount)
-          put("date", entry.date)
-          put("category", entry.category)
-          put("note", entry.note)
-          put("source_method", entry.sourceOrMethod)
-          put("channel_bank", entry.channelOrBank)
-          if (entry.receiptUri.isNotBlank()) {
-            put("receipt_url", entry.receiptUri)
+          put("amount", canonicalEntry.amount)
+          put("date", canonicalEntry.date)
+          put("category", canonicalEntry.category)
+          put("note", canonicalEntry.note)
+          put("source_method", canonicalEntry.sourceOrMethod)
+          put("channel_bank", canonicalEntry.channelOrBank)
+          if (canonicalEntry.receiptUri.isNotBlank()) {
+            put("receipt_url", canonicalEntry.receiptUri)
           }
         },
       ) {
-        filter { eq("id", entry.id) }
+        filter { eq("id", canonicalEntry.id) }
       }
   }
 
@@ -436,22 +438,38 @@ object SupabaseRepository {
         .from("account_initial_balances")
         .select { filter { eq("user_id", userId) } }
         .decodeList<SupabaseInitialBalance>()
-      list.associate { it.accountName to it.balance }
+      val grouped = list
+        .groupBy { normalizeAccountName(it.accountName) }
+        .mapValues { (_, rows) -> rows.sumOf { it.balance } }
+
+      // Migrasi sekali jalan: gabungkan alias lama menjadi satu baris kanonik.
+      grouped.forEach { (canonical, balance) ->
+        if (canonical != "Lainnya") {
+          upsertInitialBalance(userId, canonical, balance)
+          list
+            .asSequence()
+            .map { it.accountName }
+            .filter { it != canonical && normalizeAccountName(it) == canonical }
+            .distinct()
+            .forEach { alias -> deleteInitialBalanceRaw(userId, alias) }
+        }
+      }
+      grouped
     } catch (_: Throwable) {
       emptyMap()
     }
   }
 
   suspend fun upsertInitialBalance(userId: String, accountName: String, balance: Long) {
-    val trimmed = accountName.trim()
-    if (userId.isBlank() || trimmed.isBlank()) return
+    val canonical = normalizeAccountName(accountName)
+    if (userId.isBlank() || canonical.isBlank() || canonical == "Lainnya") return
     runCatching {
       SupabaseClient.client
         .from("account_initial_balances")
         .upsert(
           buildJsonObject {
             put("user_id", userId)
-            put("account_name", trimmed)
+            put("account_name", canonical)
             put("balance", balance)
             put("updated_at", nowJakartaText())
           }
@@ -460,15 +478,29 @@ object SupabaseRepository {
   }
 
   suspend fun deleteInitialBalance(userId: String, accountName: String) {
-    val trimmed = accountName.trim()
-    if (userId.isBlank() || trimmed.isBlank()) return
+    val canonical = normalizeAccountName(accountName)
+    if (userId.isBlank() || canonical.isBlank()) return
     runCatching {
       SupabaseClient.client
         .from("account_initial_balances")
         .delete {
           filter {
             eq("user_id", userId)
-            eq("account_name", trimmed)
+            eq("account_name", canonical)
+          }
+        }
+    }
+  }
+
+  private suspend fun deleteInitialBalanceRaw(userId: String, accountName: String) {
+    if (userId.isBlank() || accountName.isBlank()) return
+    runCatching {
+      SupabaseClient.client
+        .from("account_initial_balances")
+        .delete {
+          filter {
+            eq("user_id", userId)
+            eq("account_name", accountName)
           }
         }
     }

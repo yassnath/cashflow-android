@@ -27,6 +27,8 @@ import com.solvix.tabungan.ensureDateHasTime
 import com.solvix.tabungan.formatRupiah
 import com.solvix.tabungan.nowJakartaText
 import com.solvix.tabungan.nowJakartaTime
+import com.solvix.tabungan.normalizeAccountName
+import com.solvix.tabungan.normalizeAccountOptions
 import com.solvix.tabungan.parseAmount
 import com.solvix.tabungan.themePageVisualIcon
 
@@ -55,18 +57,18 @@ fun TransferPage(
   val defaultAccounts = listOf(
     "SeaBank", "Crypto", "Saham", "BCA", "Mandiri", "BRI", "BNI", "BSI", "Jago", "Jenius",
     "GoPay", "OVO", "DANA", "ShopeePay", "Dompet Tunai",
-  )
+  ).map(::normalizeAccountName)
 
   val accountOptions = remember(defaultAccounts, customAccountsList) {
-    (defaultAccounts.filter { it != "Lainnya" } + customAccountsList + listOf("Lainnya")).distinct()
+    normalizeAccountOptions(defaultAccounts + customAccountsList, "Lainnya")
   }
 
   LaunchedEffect(editEntry?.id) {
     val entry = editEntry
     if (entry != null && entry.type == EntryType.Transfer) {
       editingId = entry.id
-      fromAccount = entry.sourceOrMethod
-      toAccount = entry.channelOrBank
+      fromAccount = normalizeAccountName(entry.sourceOrMethod)
+      toAccount = normalizeAccountName(entry.channelOrBank)
       amount = entry.amount.toString()
       date = entry.date
       note = entry.note
@@ -112,21 +114,19 @@ fun TransferPage(
         if (amountValue <= 0) return@TransferFormCard
 
         val finalFrom = if (fromAccount == "Lainnya" && customFromAccount.isNotBlank()) {
-          val trimmed = customFromAccount.trim()
-          CustomAccountManager.addCustomAccount(context, trimmed)
+          val normalized = CustomAccountManager.addCustomAccount(context, customFromAccount)
           customAccountsList = CustomAccountManager.getCustomAccounts(context)
-          trimmed
+          normalized
         } else {
-          fromAccount
+          normalizeAccountName(fromAccount)
         }
 
         val finalTo = if (toAccount == "Lainnya" && customToAccount.isNotBlank()) {
-          val trimmed = customToAccount.trim()
-          CustomAccountManager.addCustomAccount(context, trimmed)
+          val normalized = CustomAccountManager.addCustomAccount(context, customToAccount)
           customAccountsList = CustomAccountManager.getCustomAccounts(context)
-          trimmed
+          normalized
         } else {
-          toAccount
+          normalizeAccountName(toAccount)
         }
 
         val feeValue = parseAmount(adminFee)

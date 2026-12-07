@@ -198,10 +198,14 @@ fun TabunganApp() {
       LocalStrings provides state.strings,
       LocalLanguage provides state.currentLang,
     ) {
-      LaunchedEffect(state.toastVisible) {
-        if (state.toastVisible) {
-          delay(2000)
-          state.toastVisible = false
+      LaunchedEffect(state.toastMessage, state.toastVisible) {
+        if (state.toastVisible && state.toastMessage.isNotBlank()) {
+          val messageAtStart = state.toastMessage
+          delay(2500)
+          if (state.toastMessage == messageAtStart) {
+            state.toastVisible = false
+            state.toastMessage = ""
+          }
         }
       }
 

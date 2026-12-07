@@ -43,9 +43,9 @@ object LocalDataCache {
       val file = getCacheFile(context, userId)
       val data = CachedUserData(
         userId = userId,
-        income = income,
-        expense = expense,
-        transfers = transfers,
+        income = income.map(::normalizeMoneyEntryAccounts),
+        expense = expense.map(::normalizeMoneyEntryAccounts),
+        transfers = transfers.map(::normalizeMoneyEntryAccounts),
         dreams = dreams,
         lastUpdated = System.currentTimeMillis(),
       )
@@ -58,7 +58,13 @@ object LocalDataCache {
     return try {
       val file = getCacheFile(context, userId)
       if (file.exists() && file.length() > 0) {
-        json.decodeFromString<CachedUserData>(file.readText())
+        json.decodeFromString<CachedUserData>(file.readText()).let { cached ->
+          cached.copy(
+            income = cached.income.map(::normalizeMoneyEntryAccounts),
+            expense = cached.expense.map(::normalizeMoneyEntryAccounts),
+            transfers = cached.transfers.map(::normalizeMoneyEntryAccounts),
+          )
+        }
       } else null
     } catch (_: Exception) {
       null

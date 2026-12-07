@@ -3,16 +3,41 @@ package com.solvix.tabungan
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AccountBalance
 import androidx.compose.material.icons.rounded.AccountBalanceWallet
+import androidx.compose.material.icons.rounded.ArrowDownward
+import androidx.compose.material.icons.rounded.ArrowUpward
 import androidx.compose.material.icons.rounded.Assessment
+import androidx.compose.material.icons.rounded.AttachFile
+import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.Calculate
+import androidx.compose.material.icons.rounded.CalendarMonth
+import androidx.compose.material.icons.rounded.CameraAlt
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.CreditCard
+import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.Dashboard
+import androidx.compose.material.icons.rounded.DeleteOutline
+import androidx.compose.material.icons.rounded.Description
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.FileDownload
+import androidx.compose.material.icons.rounded.FileUpload
 import androidx.compose.material.icons.rounded.History
+import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.LightMode
+import androidx.compose.material.icons.rounded.Lightbulb
+import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.PieChart
 import androidx.compose.material.icons.rounded.Psychology
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Save
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.TableChart
+import androidx.compose.material.icons.rounded.ThumbDown
+import androidx.compose.material.icons.rounded.ThumbUp
+import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material.icons.automirrored.rounded.Logout
 import androidx.compose.material.icons.automirrored.rounded.ReceiptLong
 import androidx.compose.material.icons.automirrored.rounded.TrendingUp
@@ -28,6 +53,9 @@ import androidx.compose.material.icons.rounded.Stars
 import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material.icons.rounded.TrackChanges
 import androidx.compose.ui.graphics.vector.ImageVector
+
+fun isFormalTheme(theme: ThemeName): Boolean =
+  theme == ThemeName.StandardLight || theme == ThemeName.StandardDark
 
 /**
  * Abstraksi icon visual untuk mendukung Vector Drawable (Material 3)
@@ -295,13 +323,35 @@ fun themeSectionVisualIcon(theme: ThemeName, iconType: String, cartoonEmoji: Str
         "logout" -> Icons.AutoMirrored.Rounded.Logout
         "admin" -> Icons.Rounded.AdminPanelSettings
         "more" -> Icons.Rounded.MoreHoriz
-        else -> null
+        "warning" -> Icons.Rounded.WarningAmber
+        "delete" -> Icons.Rounded.DeleteOutline
+        "edit" -> Icons.Rounded.Edit
+        "pdf" -> Icons.Rounded.Description
+        "csv" -> Icons.Rounded.TableChart
+        "import" -> Icons.Rounded.FileUpload
+        "export" -> Icons.Rounded.FileDownload
+        "calendar" -> Icons.Rounded.CalendarMonth
+        "search" -> Icons.Rounded.Search
+        "camera" -> Icons.Rounded.CameraAlt
+        "attach" -> Icons.Rounded.AttachFile
+        "tip" -> Icons.Rounded.Lightbulb
+        "flame" -> Icons.Rounded.LocalFireDepartment
+        "sparkles" -> Icons.Rounded.AutoAwesome
+        "thumb_up" -> Icons.Rounded.ThumbUp
+        "thumb_down" -> Icons.Rounded.ThumbDown
+        "refresh" -> Icons.Rounded.Refresh
+        "clock" -> Icons.Rounded.Schedule
+        "copy" -> Icons.Rounded.ContentCopy
+        "save" -> Icons.Rounded.Save
+        "arrow_up" -> Icons.Rounded.ArrowUpward
+        "arrow_down" -> Icons.Rounded.ArrowDownward
+        "swap" -> Icons.Rounded.SwapHoriz
+        "check" -> Icons.Rounded.CheckCircle
+        "light_mode" -> Icons.Rounded.LightMode
+        "dark_mode" -> Icons.Rounded.DarkMode
+        else -> Icons.Rounded.Info
       }
-      if (vector != null) {
-        ThemedVisualIcon.Vector(vector)
-      } else {
-        ThemedVisualIcon.ThemedBadge(cartoonEmoji)
-      }
+      ThemedVisualIcon.Vector(vector)
     }
     else -> ThemedVisualIcon.ThemedBadge(cartoonEmoji)
   }

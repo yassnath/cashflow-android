@@ -237,7 +237,11 @@ fun DashboardFinancialHealthCard(
           .padding(horizontal = 12.dp, vertical = 8.dp),
       ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-          Text(text = "💡", fontSize = 14.sp)
+          ThemedIconView(
+            icon = themeSectionVisualIcon(LocalThemeName.current, "tip", "💡"),
+            tint = colors.accent,
+            size = 16.dp,
+          )
           Spacer(modifier = Modifier.width(8.dp))
           Text(
             text = statusTip,

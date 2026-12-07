@@ -81,6 +81,7 @@ fun TabunganAppShell(state: TabunganAppState) {
       state.pendingEdit = if (page == Page.Income || page == Page.Expense || page == Page.Transfer) state.pendingEdit else null
       state.navigateTo(page)
     },
+    onPendingEditChange = { entry -> state.pendingEdit = entry },
     onShowProfileMenuChange = { state.showProfileMenu = it },
     onLogoutClick = {
       state.showProfileMenu = false
@@ -94,7 +95,7 @@ fun TabunganAppShell(state: TabunganAppState) {
             onSignUpBio = { state.signUpBio = it }, onSignUpUsername = { state.signUpUsername = it },
             onSignUpPassword = { state.signUpPassword = it },
           )
-          state.toastMessage = state.strings["logout_success"]; state.toastVisible = true
+          state.showToast(state.strings["logout_success"])
         } else {
           state.clearUserData(); state.clearBiometricIdentity()
           state.scope.launch(Dispatchers.IO) { runCatching { SupabaseClient.client.auth.signOut() } }
@@ -107,7 +108,7 @@ fun TabunganAppShell(state: TabunganAppState) {
             onSignUpBio = { state.signUpBio = it }, onSignUpUsername = { state.signUpUsername = it },
             onSignUpPassword = { state.signUpPassword = it },
           )
-          state.toastMessage = state.strings["logout_success"]; state.toastVisible = true
+          state.showToast(state.strings["logout_success"])
         }
       }
     },
@@ -116,6 +117,7 @@ fun TabunganAppShell(state: TabunganAppState) {
     onRefreshInsights = { uid, tf, force -> state.scope.launch { state.refreshInsights(uid, tf, force) } },
     onRequestConfirm = { msg, action -> state.requestConfirm(msg, action) },
     onAlert = { msg -> state.alertMessage = msg; state.showAlert = true },
+    onToast = { msg -> state.showToast(msg) },
     onPendingEditConsumed = { state.pendingEdit = null },
     onGoalReachDismiss = { state.goalReachEvent = null },
     onAiReplyLoadingChange = { state.aiReplyLoading = it },
@@ -165,7 +167,7 @@ fun TabunganAppShell(state: TabunganAppState) {
           state.showSplash = false; state.showAuth = false
           state.loadingTarget = LoadingTarget.Logout; state.showLoading = true; state.authTab = AuthTab.SignIn
           clearAuthFields(onSignInUsername = { state.signInUsername = it }, onSignInPassword = { state.signInPassword = it }, onSignUpName = { state.signUpName = it }, onSignUpEmail = { state.signUpEmail = it }, onSignUpCountry = { state.signUpCountry = it }, onSignUpBirthdate = { state.signUpBirthdate = it }, onSignUpBio = { state.signUpBio = it }, onSignUpUsername = { state.signUpUsername = it }, onSignUpPassword = { state.signUpPassword = it })
-          state.toastMessage = state.strings["password_change_relogin"]; state.toastVisible = true
+          state.showToast(state.strings["password_change_relogin"])
         },
       )
     },
@@ -183,7 +185,7 @@ fun TabunganAppShell(state: TabunganAppState) {
           state.showSplash = false; state.showAuth = false
           state.loadingTarget = LoadingTarget.Logout; state.showLoading = true; state.authTab = AuthTab.SignIn
           clearAuthFields(onSignInUsername = { state.signInUsername = it }, onSignInPassword = { state.signInPassword = it }, onSignUpName = { state.signUpName = it }, onSignUpEmail = { state.signUpEmail = it }, onSignUpCountry = { state.signUpCountry = it }, onSignUpBirthdate = { state.signUpBirthdate = it }, onSignUpBio = { state.signUpBio = it }, onSignUpUsername = { state.signUpUsername = it }, onSignUpPassword = { state.signUpPassword = it })
-          state.toastMessage = state.strings["account_deleted"]; state.toastVisible = true
+          state.showToast(state.strings["account_deleted"])
         },
       )
     },
@@ -198,10 +200,10 @@ fun TabunganAppShell(state: TabunganAppState) {
               state.savedUsername = updated.username
               state.securePrefs.edit { putString("saved_username", updated.username) }
             }
-            state.toastMessage = state.strings["save_profile"]; state.toastVisible = true
-          } catch (_: Exception) { state.toastMessage = state.strings["save_profile_failed"]; state.toastVisible = true }
+            state.showToast(state.strings["save_profile"])
+          } catch (_: Exception) { state.showToast(state.strings["save_profile_failed"]) }
         }
-      } else { state.toastMessage = state.strings["save_profile_failed"]; state.toastVisible = true }
+      } else { state.showToast(state.strings["save_profile_failed"]) }
     },
     onProfileLogout = {
       state.clearUserData(); state.clearBiometricIdentity()
@@ -209,7 +211,7 @@ fun TabunganAppShell(state: TabunganAppState) {
       state.showSplash = false; state.showAuth = false
       state.loadingTarget = LoadingTarget.Logout; state.showLoading = true
       clearAuthFields(onSignInUsername = { state.signInUsername = it }, onSignInPassword = { state.signInPassword = it }, onSignUpName = { state.signUpName = it }, onSignUpEmail = { state.signUpEmail = it }, onSignUpCountry = { state.signUpCountry = it }, onSignUpBirthdate = { state.signUpBirthdate = it }, onSignUpBio = { state.signUpBio = it }, onSignUpUsername = { state.signUpUsername = it }, onSignUpPassword = { state.signUpPassword = it })
-      state.toastMessage = state.strings["logout_success"]; state.toastVisible = true
+      state.showToast(state.strings["logout_success"])
     },
     onInsightFeedback = { insight, helpful ->
       if (activeUserId.isNotBlank()) {
@@ -229,7 +231,7 @@ fun TabunganAppShell(state: TabunganAppState) {
       if (state.fingerprintEnabled && state.biometricAllowed && state.canUseFingerprint()) {
         state.launchFingerprintAuth {
           state.showSplash = false; state.isLoggedIn = true
-          state.toastMessage = state.strings["login_success"]; state.toastVisible = true
+          state.showToast(state.strings["login_success"])
         }
       } else {
         state.showSplash = false; state.showAuth = true
@@ -257,7 +259,7 @@ fun TabunganAppShell(state: TabunganAppState) {
           state.isLoggedIn = false; state.showAuth = true; state.authTab = AuthTab.SignIn
           state.signInUsername = normalizedUsername; state.signInPassword = ""
           state.clearBiometricIdentity()
-          state.toastMessage = state.strings["signup_success"]; state.toastVisible = true
+          state.showToast(state.strings["signup_success"])
         },
       )
     },

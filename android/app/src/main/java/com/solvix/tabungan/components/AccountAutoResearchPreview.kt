@@ -137,6 +137,7 @@ fun AccountAutoResearchPreview(
                 AccountCategory.OTHER -> colors.muted
               }
 
+              val formal = com.solvix.tabungan.isFormalTheme(com.solvix.tabungan.LocalThemeName.current)
               Box(
                 modifier = Modifier
                   .clip(RoundedCornerShape(4.dp))
@@ -144,7 +145,7 @@ fun AccountAutoResearchPreview(
                   .padding(horizontal = 5.dp, vertical = 2.dp),
               ) {
                 Text(
-                  text = "${researched.category.badgeIcon} ${researched.category.displayName.uppercase()}",
+                  text = if (formal) researched.category.displayName.uppercase() else "${researched.category.badgeIcon} ${researched.category.displayName.uppercase()}",
                   fontSize = 9.sp,
                   fontWeight = FontWeight.Bold,
                   color = categoryTextColor,

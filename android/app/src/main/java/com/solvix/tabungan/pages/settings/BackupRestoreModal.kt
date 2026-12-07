@@ -27,6 +27,12 @@ import com.solvix.tabungan.AppCard
 import com.solvix.tabungan.AppStrings
 import com.solvix.tabungan.LocalAppColors
 import com.solvix.tabungan.LocalStrings
+import com.solvix.tabungan.LocalThemeName
+import com.solvix.tabungan.Page
+import com.solvix.tabungan.ThemedIconView
+import com.solvix.tabungan.ThemedVisualIcon
+import com.solvix.tabungan.themePageVisualIcon
+import com.solvix.tabungan.themeSectionVisualIcon
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -86,16 +92,17 @@ fun BackupRestoreModal(
         )
 
         Spacer(modifier = Modifier.height(14.dp))
+        val theme = LocalThemeName.current
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-          BackupItemRow(label = strings["backup_stat_income"].ifBlank { "Pemasukan" }, count = backup.income.size, icon = "💸")
-          BackupItemRow(label = strings["backup_stat_expense"].ifBlank { "Pengeluaran" }, count = backup.expense.size, icon = "🧾")
+          BackupItemRow(label = strings["backup_stat_income"].ifBlank { "Pemasukan" }, count = backup.income.size, icon = themePageVisualIcon(theme, Page.Income))
+          BackupItemRow(label = strings["backup_stat_expense"].ifBlank { "Pengeluaran" }, count = backup.expense.size, icon = themePageVisualIcon(theme, Page.Expense))
           if (backup.transfers.isNotEmpty()) {
-            BackupItemRow(label = strings["backup_stat_transfer"].ifBlank { "Transfer" }, count = backup.transfers.size, icon = "🔁")
+            BackupItemRow(label = strings["backup_stat_transfer"].ifBlank { "Transfer" }, count = backup.transfers.size, icon = themePageVisualIcon(theme, Page.Transfer))
           }
-          BackupItemRow(label = strings["backup_stat_dreams"].ifBlank { "Target Impian" }, count = backup.dreams.size, icon = "🌟")
-          BackupItemRow(label = strings["backup_stat_loans"].ifBlank { "Catatan Hutang" }, count = backup.loans.size, icon = "💳")
+          BackupItemRow(label = strings["backup_stat_dreams"].ifBlank { "Target Impian" }, count = backup.dreams.size, icon = themePageVisualIcon(theme, Page.Dreams))
+          BackupItemRow(label = strings["backup_stat_loans"].ifBlank { "Catatan Hutang" }, count = backup.loans.size, icon = themePageVisualIcon(theme, Page.Loans))
           if (backup.categoryBudgets.isNotEmpty()) {
-            BackupItemRow(label = strings["backup_stat_budgets"].ifBlank { "Batas Anggaran" }, count = backup.categoryBudgets.size, icon = "📊")
+            BackupItemRow(label = strings["backup_stat_budgets"].ifBlank { "Batas Anggaran" }, count = backup.categoryBudgets.size, icon = themeSectionVisualIcon(theme, "bar", "📊"))
           }
         }
 
@@ -114,7 +121,7 @@ fun BackupRestoreModal(
         ) {
           Text(
             text = strings["backup_confirm_btn"].ifBlank { "Pulihkan Seluruh Data" },
-            color = Color.White,
+            color = colors.onGradient,
             fontWeight = FontWeight.Bold,
             fontSize = 14.sp,
           )
@@ -125,7 +132,7 @@ fun BackupRestoreModal(
 }
 
 @Composable
-private fun BackupItemRow(label: String, count: Int, icon: String) {
+private fun BackupItemRow(label: String, count: Int, icon: ThemedVisualIcon) {
   val colors = LocalAppColors.current
   Row(
     modifier = Modifier
@@ -137,7 +144,7 @@ private fun BackupItemRow(label: String, count: Int, icon: String) {
     verticalAlignment = Alignment.CenterVertically,
   ) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-      Text(text = icon, fontSize = 15.sp)
+      ThemedIconView(icon = icon, tint = colors.accent, size = 18.dp)
       Text(text = label, fontSize = 13.sp, color = colors.text)
     }
     Text(

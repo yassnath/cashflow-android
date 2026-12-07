@@ -97,7 +97,7 @@ fun DashboardUpcomingBills(
             items.add(
               UpcomingItem(
                 id = dream.id,
-                title = "🎯 ${dream.title}",
+                title = dream.title,
                 amount = remaining,
                 rawDate = dream.deadline,
                 daysRemaining = days,

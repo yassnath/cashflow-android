@@ -4,6 +4,7 @@ import androidx.compose.ui.graphics.Color
 import com.solvix.tabungan.AccountCategory
 import com.solvix.tabungan.AccountIconManager
 import com.solvix.tabungan.MoneyEntry
+import com.solvix.tabungan.normalizeAccountName
 
 enum class BankWalletBrand {
   SEABANK,
@@ -106,55 +107,27 @@ fun calculateAccountAssets(
 
   val balances = mutableMapOf<String, Long>()
 
-  fun normalizeAccount(raw: String): String {
-    val trimmed = raw.trim()
-    val lower = trimmed.lowercase()
-    return when {
-      trimmed.isBlank() || trimmed == "-" || lower == "lainnya" || lower == "other" -> "Lainnya"
-      lower == "e-wallet" || lower == "ewallet" -> "E-Wallet"
-      "seabank" in lower || "sea bank" in lower -> "SeaBank"
-      "bca" in lower -> "Bank BCA"
-      "mandiri" in lower -> "Bank Mandiri"
-      "bri" in lower -> "Bank BRI"
-      "bni" in lower -> "Bank BNI"
-      "bsi" in lower -> "Bank BSI"
-      "jago" in lower -> "Bank Jago"
-      "jenius" in lower -> "Jenius"
-      "cimb" in lower || "niaga" in lower -> "CIMB Niaga"
-      "permata" in lower -> "Bank Permata"
-      "dana" in lower -> "DANA"
-      "ovo" in lower -> "OVO"
-      "gopay" in lower || "go-pay" in lower || "gojek" in lower -> "GoPay"
-      "shopee" in lower || "spay" in lower -> "ShopeePay"
-      "linkaja" in lower || "link aja" in lower -> "LinkAja"
-      "saham" in lower || "stock" in lower || "reksadana" in lower || "investasi" in lower -> "Investasi / Saham"
-      "kripto" in lower || "crypto" in lower || "bitcoin" in lower || "btc" in lower -> "Aset Kripto (Crypto)"
-      "cash" in lower || "tunai" in lower || "dompet" in lower || "kas" in lower -> "Uang Tunai (Cash)"
-      else -> trimmed
-    }
-  }
-
   // Muat saldo awal per akun
   initialBalances.forEach { (rawAcc, amount) ->
-    val acc = normalizeAccount(rawAcc)
+    val acc = normalizeAccountName(rawAcc)
     balances[acc] = (balances[acc] ?: 0L) + amount
   }
 
   incomeEntries.forEach { entry ->
     val raw = entry.channelOrBank.trim().ifBlank { entry.sourceOrMethod.trim() }
-    val acc = normalizeAccount(raw)
+    val acc = normalizeAccountName(raw)
     balances[acc] = (balances[acc] ?: 0L) + entry.amount
   }
 
   expenseEntries.forEach { entry ->
     val raw = entry.channelOrBank.trim().ifBlank { entry.sourceOrMethod.trim() }
-    val acc = normalizeAccount(raw)
+    val acc = normalizeAccountName(raw)
     balances[acc] = (balances[acc] ?: 0L) - entry.amount
   }
 
   transferEntries.forEach { entry ->
-    val fromAcc = normalizeAccount(entry.sourceOrMethod)
-    val toAcc = normalizeAccount(entry.channelOrBank)
+    val fromAcc = normalizeAccountName(entry.sourceOrMethod)
+    val toAcc = normalizeAccountName(entry.channelOrBank)
     balances[fromAcc] = (balances[fromAcc] ?: 0L) - entry.amount
     balances[toAcc] = (balances[toAcc] ?: 0L) + entry.amount
   }

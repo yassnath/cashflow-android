@@ -23,6 +23,7 @@ import androidx.compose.material.icons.rounded.Key
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.LockOpen
 import androidx.compose.material.icons.rounded.Security
+import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -283,10 +284,20 @@ fun PinSecuritySettingsModal(
             modifier = Modifier.fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally,
           ) {
-            Text(
-              text = "⚠️",
-              fontSize = 32.sp,
-            )
+            Box(
+              modifier = Modifier
+                .size(48.dp)
+                .clip(CircleShape)
+                .background(colors.danger.copy(alpha = 0.14f)),
+              contentAlignment = Alignment.Center,
+            ) {
+              Icon(
+                imageVector = Icons.Rounded.WarningAmber,
+                contentDescription = null,
+                tint = colors.danger,
+                modifier = Modifier.size(26.dp),
+              )
+            }
             Spacer(modifier = Modifier.height(8.dp))
             Text(
               text = "Hapus Kunci PIN?",

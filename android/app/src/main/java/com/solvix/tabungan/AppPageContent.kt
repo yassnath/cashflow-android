@@ -57,6 +57,7 @@ fun AppPageContent(
   onAlert: (String) -> Unit,
   onToast: (String) -> Unit = onAlert,
   onNavigateTo: (Page) -> Unit,
+  onPendingEditChange: (MoneyEntry?) -> Unit,
   onPendingEditConsumed: () -> Unit,
   onGoalReachDismiss: () -> Unit,
   onAiReplyLoadingChange: (Boolean) -> Unit,
@@ -121,7 +122,7 @@ fun AppPageContent(
         onUpdateGoalMilestones()
         persistLocalCache()
         HapticHelper.vibrateSuccess(context)
-        onToast(strings["income_save_success"].ifBlank { "Pemasukan berhasil disimpan! ✅" })
+        onToast(strings["income_save_success"].ifBlank { "Pemasukan berhasil disimpan" })
         if (activeUserId.isNotBlank()) {
           scope.launch(Dispatchers.IO) {
             var toSync = entry
@@ -148,7 +149,7 @@ fun AppPageContent(
         onUpdateGoalMilestones()
         persistLocalCache()
         HapticHelper.vibrateSuccess(context)
-        onToast(strings["income_update_success"].ifBlank { "Pemasukan berhasil diperbarui! ✅" })
+        onToast(strings["income_update_success"].ifBlank { "Pemasukan berhasil diperbarui" })
         if (activeUserId.isNotBlank()) {
           scope.launch(Dispatchers.IO) {
             var toSync = entry
@@ -180,7 +181,7 @@ fun AppPageContent(
         onUpdateGoalMilestones()
         persistLocalCache()
         HapticHelper.vibrateSuccess(context)
-        onToast(strings["expense_save_success"].ifBlank { "Pengeluaran berhasil disimpan! ✅" })
+        onToast(strings["expense_save_success"].ifBlank { "Pengeluaran berhasil disimpan" })
         if (activeUserId.isNotBlank()) {
           scope.launch(Dispatchers.IO) {
             var toSync = entry
@@ -207,7 +208,7 @@ fun AppPageContent(
         onUpdateGoalMilestones()
         persistLocalCache()
         HapticHelper.vibrateSuccess(context)
-        onToast(strings["expense_update_success"].ifBlank { "Pengeluaran berhasil diperbarui! ✅" })
+        onToast(strings["expense_update_success"].ifBlank { "Pengeluaran berhasil diperbarui" })
         if (activeUserId.isNotBlank()) {
           scope.launch(Dispatchers.IO) {
             var toSync = entry
@@ -234,7 +235,8 @@ fun AppPageContent(
       existingExpenses = expenseEntries,
       onBudgetWarning = { warning -> onToast(warning) },
       onEntriesGenerated = { generatedList ->
-        generatedList.forEach { entry ->
+        generatedList.forEach { rawEntry ->
+          val entry = normalizeMoneyEntryAccounts(rawEntry)
           if (entry.type == EntryType.Income) {
             incomeEntries.add(entry)
           } else {
@@ -252,11 +254,12 @@ fun AppPageContent(
     )
 
     Page.Transfer -> TransferPage(
-      onSave = { entry ->
+      onSave = { rawEntry ->
+        val entry = normalizeMoneyEntryAccounts(rawEntry)
         transferEntries.add(entry)
         persistLocalCache()
         HapticHelper.vibrateSuccess(context)
-        onToast(strings["transfer_save_success"].ifBlank { "Transfer dana berhasil disimpan! ✅" })
+        onToast(strings["transfer_save_success"].ifBlank { "Transfer dana berhasil disimpan" })
         if (activeUserId.isNotBlank()) {
           scope.launch(Dispatchers.IO) {
             SyncQueueManager.enqueueInsertMoney(context, activeUserId, entry)
@@ -264,12 +267,13 @@ fun AppPageContent(
           }
         }
       },
-      onUpdate = { entry ->
+      onUpdate = { rawEntry ->
+        val entry = normalizeMoneyEntryAccounts(rawEntry)
         val i = transferEntries.indexOfFirst { it.id == entry.id }
         if (i >= 0) transferEntries[i] = entry
         persistLocalCache()
         HapticHelper.vibrateSuccess(context)
-        onToast(strings["transfer_update_success"].ifBlank { "Transfer dana berhasil diperbarui! ✅" })
+        onToast(strings["transfer_update_success"].ifBlank { "Transfer dana berhasil diperbarui" })
         if (activeUserId.isNotBlank()) {
           scope.launch(Dispatchers.IO) {
             SyncQueueManager.enqueueUpdateMoney(context, activeUserId, entry)
@@ -293,7 +297,7 @@ fun AppPageContent(
         onUpdateGoalMilestones()
         persistLocalCache()
         HapticHelper.vibrateSuccess(context)
-        onToast(strings["dream_save_success"].ifBlank { "Target impian berhasil disimpan! ✅" })
+        onToast(strings["dream_save_success"].ifBlank { "Target impian berhasil disimpan" })
         if (activeUserId.isNotBlank()) {
           scope.launch(Dispatchers.IO) {
             SupabaseRepository.insertDreamEntry(activeUserId, entry)
@@ -307,7 +311,7 @@ fun AppPageContent(
         onUpdateGoalMilestones()
         persistLocalCache()
         HapticHelper.vibrateSuccess(context)
-        onToast(strings["dream_update_success"].ifBlank { "Target impian berhasil diperbarui! ✅" })
+        onToast(strings["dream_update_success"].ifBlank { "Target impian berhasil diperbarui" })
         if (activeUserId.isNotBlank()) {
           scope.launch(Dispatchers.IO) {
             SupabaseRepository.updateDreamEntry(entry)
@@ -337,6 +341,7 @@ fun AppPageContent(
       entries = incomeEntries + expenseEntries + transferEntries,
       strings = strings,
       onEdit = { entry ->
+        onPendingEditChange(entry)
         onNavigateTo(
           when (entry.type) {
             EntryType.Income -> Page.Income
@@ -364,7 +369,7 @@ fun AppPageContent(
           onUpdateGoalMilestones()
           persistLocalCache()
           HapticHelper.vibrateSuccess(context)
-          onToast("Transaksi berhasil dipulihkan! ↩️")
+          onToast("Transaksi berhasil dipulihkan")
         }
 
         if (activeUserId.isNotBlank()) {
@@ -402,7 +407,7 @@ fun AppPageContent(
           onUpdateGoalMilestones()
           persistLocalCache()
           HapticHelper.vibrateSuccess(context)
-          onToast("${batch.size} transaksi berhasil dipulihkan! ↩️")
+          onToast("${batch.size} transaksi berhasil dipulihkan")
         }
 
         if (activeUserId.isNotBlank()) {
@@ -424,7 +429,8 @@ fun AppPageContent(
         }
       },
       onImportEntries = { importedEntries ->
-        importedEntries.forEach { entry ->
+        importedEntries.forEach { rawEntry ->
+          val entry = normalizeMoneyEntryAccounts(rawEntry)
           when (entry.type) {
             EntryType.Income -> incomeEntries.add(entry)
             EntryType.Expense -> expenseEntries.add(entry)
@@ -472,7 +478,7 @@ fun AppPageContent(
         loanEntries.add(entry)
         onPersistLoanEntries(activeUserId)
         HapticHelper.vibrateSuccess(context)
-        onToast(strings["loan_save_success"].ifBlank { "Catatan hutang/piutang berhasil disimpan! ✅" })
+        onToast(strings["loan_save_success"].ifBlank { "Catatan hutang/piutang berhasil disimpan" })
         if (activeUserId.isNotBlank()) {
           scope.launch(Dispatchers.IO) {
             SupabaseRepository.insertLoanEntry(activeUserId, entry)
@@ -486,7 +492,7 @@ fun AppPageContent(
           loanEntries[i] = entry
           onPersistLoanEntries(activeUserId)
           HapticHelper.vibrateSuccess(context)
-          onToast(strings["loan_update_success"].ifBlank { "Catatan hutang/piutang berhasil diperbarui! ✅" })
+        onToast(strings["loan_update_success"].ifBlank { "Catatan hutang/piutang berhasil diperbarui" })
           if (activeUserId.isNotBlank()) {
             scope.launch(Dispatchers.IO) {
               SupabaseRepository.updateLoanEntry(entry)

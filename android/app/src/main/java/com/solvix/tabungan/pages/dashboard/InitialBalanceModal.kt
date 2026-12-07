@@ -59,6 +59,8 @@ import com.solvix.tabungan.LocalStrings
 import com.solvix.tabungan.components.AccountAutoResearchPreview
 import com.solvix.tabungan.components.AppConfirmationDialog
 import com.solvix.tabungan.formatRupiah
+import com.solvix.tabungan.normalizeAccountName
+import com.solvix.tabungan.normalizeAccountOptions
 import android.widget.Toast
 
 @Composable
@@ -88,7 +90,9 @@ fun InitialBalanceModal(
   }
 
   // State untuk form edit/tambah saldo awal
-  var selectedAccount by remember { mutableStateOf(InitialBalanceManager.DEFAULT_ACCOUNTS.firstOrNull() ?: "Bank BCA") }
+  var selectedAccount by remember {
+    mutableStateOf(normalizeAccountName(InitialBalanceManager.DEFAULT_ACCOUNTS.firstOrNull() ?: "Bank BCA"))
+  }
   var amountInput by remember { mutableStateOf("") }
   var isEditingCustom by remember { mutableStateOf(false) }
   var customAccountName by remember { mutableStateOf("") }
@@ -102,12 +106,12 @@ fun InitialBalanceModal(
 
   val otherAccountLabel = "Lainnya"
   val accountOptions = remember(balances) {
-    (InitialBalanceManager.DEFAULT_ACCOUNTS + balances.keys + listOf(otherAccountLabel)).distinct()
+    normalizeAccountOptions(InitialBalanceManager.DEFAULT_ACCOUNTS + balances.keys, otherAccountLabel)
   }
 
   // Quick Chips Rekening Populer
   val quickAccountChips = remember(balances) {
-    (listOf(
+    normalizeAccountOptions(listOf(
       "Bank BCA",
       "Bank Mandiri",
       "Bank BRI",
@@ -119,7 +123,7 @@ fun InitialBalanceModal(
       "SeaBank",
       "Aset Kripto (Crypto)",
       "Uang Tunai (Cash)",
-    ) + balances.keys + listOf(otherAccountLabel)).distinct()
+    ) + balances.keys, otherAccountLabel)
   }
 
   // Quick Amount Presets
@@ -231,7 +235,7 @@ fun InitialBalanceModal(
                 verticalAlignment = Alignment.CenterVertically,
               ) {
                 Text(
-                  text = if (editingTargetAccount != null) "✏️ Edit Saldo $editingTargetAccount" else (strings["initial_balance_form_title"].ifBlank { "Atur Saldo Akun" }),
+                  text = if (editingTargetAccount != null) "Edit Saldo $editingTargetAccount" else (strings["initial_balance_form_title"].ifBlank { "Atur Saldo Akun" }),
                   fontWeight = FontWeight.Bold,
                   fontSize = 12.sp,
                   color = if (editingTargetAccount != null) colors.accent else colors.text,
@@ -285,8 +289,8 @@ fun InitialBalanceModal(
                           amountInput = ""
                         } else {
                           isEditingCustom = false
-                          selectedAccount = chipName
-                          val existing = balances[chipName] ?: 0L
+                          selectedAccount = normalizeAccountName(chipName)
+                          val existing = balances[normalizeAccountName(chipName)] ?: 0L
                           amountInput = if (existing > 0L) existing.toString() else ""
                         }
                       }
@@ -331,8 +335,8 @@ fun InitialBalanceModal(
                     amountInput = ""
                   } else {
                     isEditingCustom = false
-                    selectedAccount = chosen
-                    val existing = balances[chosen] ?: 0L
+                    selectedAccount = normalizeAccountName(chosen)
+                    val existing = balances[normalizeAccountName(chosen)] ?: 0L
                     amountInput = if (existing > 0L) existing.toString() else ""
                   }
                 },
@@ -353,7 +357,11 @@ fun InitialBalanceModal(
               }
 
               // Input Nominal Saldo Awal
-              val currentAccTarget = if (isEditingCustom) customAccountName.trim() else selectedAccount
+              val currentAccTarget = if (isEditingCustom) {
+                customAccountName.trim().takeIf { it.isNotBlank() }?.let(::normalizeAccountName).orEmpty()
+              } else {
+                normalizeAccountName(selectedAccount)
+              }
               val amountLabel = if (currentAccTarget.isNotBlank()) {
                 "Nominal Saldo Awal ($currentAccTarget)"
               } else {

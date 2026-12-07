@@ -21,6 +21,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.solvix.tabungan.AppDimens
 import com.solvix.tabungan.LocalAppColors
+import com.solvix.tabungan.LocalThemeName
+import com.solvix.tabungan.ThemedIconView
+import com.solvix.tabungan.themeSectionVisualIcon
 
 @Composable
 fun ExpenseOcrBanner(
@@ -49,7 +52,11 @@ fun ExpenseOcrBanner(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier.weight(1f),
       ) {
-        Text(text = "📸", fontSize = 18.sp)
+        ThemedIconView(
+          icon = themeSectionVisualIcon(LocalThemeName.current, "camera", "📸"),
+          tint = colors.accent,
+          size = 20.dp,
+        )
         Column {
           Text(
             text = title,
@@ -66,7 +73,7 @@ fun ExpenseOcrBanner(
       }
       Spacer(modifier = Modifier.padding(horizontal = 2.dp))
       Text(
-        text = if (isScanning) "⏳ ..." else "Scan ➔",
+        text = if (isScanning) "Memindai..." else "Scan",
         color = colors.accent,
         fontWeight = FontWeight.Bold,
         fontSize = 12.sp,

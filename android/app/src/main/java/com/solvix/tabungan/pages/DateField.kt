@@ -1,10 +1,14 @@
 package com.solvix.tabungan
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDefaults
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
@@ -15,6 +19,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.solvix.tabungan.AppTextField
 import com.solvix.tabungan.LocalAppColors
@@ -47,9 +52,10 @@ fun DateField(
     textFontSize = 12.sp,
     placeholderFontSize = 11.sp,
     trailing = {
-      Text(
-        text = "📅",
-        color = colors.muted,
+      ThemedIconView(
+        icon = themeSectionVisualIcon(LocalThemeName.current, "calendar", "📅"),
+        tint = colors.accent,
+        size = 20.dp,
         modifier = Modifier.clickable { showPicker = true },
       )
     },

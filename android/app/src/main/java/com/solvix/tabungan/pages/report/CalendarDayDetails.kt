@@ -49,12 +49,26 @@ fun CalendarDayDetails(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
       ) {
-        Text(
-          text = "📅 Tanggal $selectedDay $monthYearTitle",
-          fontWeight = FontWeight.Bold,
-          fontSize = 13.sp,
-          color = colors.text,
-        )
+        Row(
+          verticalAlignment = Alignment.CenterVertically,
+          horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+          com.solvix.tabungan.ThemedIconView(
+            icon = com.solvix.tabungan.themeSectionVisualIcon(
+              com.solvix.tabungan.LocalThemeName.current,
+              "calendar",
+              "📅",
+            ),
+            tint = colors.accent,
+            size = 16.dp,
+          )
+          Text(
+            text = "Tanggal $selectedDay $monthYearTitle",
+            fontWeight = FontWeight.Bold,
+            fontSize = 13.sp,
+            color = colors.text,
+          )
+        }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
           if (selDayIncome > 0L) {
             Text(

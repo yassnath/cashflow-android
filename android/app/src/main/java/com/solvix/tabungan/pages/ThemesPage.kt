@@ -2,6 +2,9 @@ package com.solvix.tabungan
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.DarkMode
+import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
@@ -20,10 +23,22 @@ fun ThemesPage(currentTheme: ThemeName, onThemeSelected: (ThemeName) -> Unit) {
   Column {
     SectionTitle(icon = themePageVisualIcon(LocalThemeName.current, Page.Themes), title = strings["section_themes_title"], subtitle = strings["section_themes_subtitle"])
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-      ThemeCard(themeAppIcon(ThemeName.StandardLight), strings["theme_standard_light"], currentTheme == ThemeName.StandardLight, Color(0xFFEEF4FF)) {
+      ThemeCard(
+        emoji = themeAppIcon(ThemeName.StandardLight),
+        label = strings["theme_standard_light"],
+        active = currentTheme == ThemeName.StandardLight,
+        background = Color(0xFFEEF4FF),
+        vectorIcon = Icons.Rounded.LightMode,
+      ) {
         onThemeSelected(ThemeName.StandardLight)
       }
-      ThemeCard(themeAppIcon(ThemeName.StandardDark), strings["theme_standard_dark"], currentTheme == ThemeName.StandardDark, Color(0xFF141C30)) {
+      ThemeCard(
+        emoji = themeAppIcon(ThemeName.StandardDark),
+        label = strings["theme_standard_dark"],
+        active = currentTheme == ThemeName.StandardDark,
+        background = Color(0xFF141C30),
+        vectorIcon = Icons.Rounded.DarkMode,
+      ) {
         onThemeSelected(ThemeName.StandardDark)
       }
       ThemeCard(themeAppIcon(ThemeName.CartoonFood), strings["theme_food"], currentTheme == ThemeName.CartoonFood, Color(0xFFFFEEDB)) {

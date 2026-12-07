@@ -33,6 +33,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import com.solvix.tabungan.LocalThemeName
+import com.solvix.tabungan.ThemedIconView
+import com.solvix.tabungan.themeSectionVisualIcon
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -110,6 +113,7 @@ fun BackupSettingsCard(
       horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
       // Tombol Buat Cadangan
+      val theme = LocalThemeName.current
       Box(
         modifier = Modifier
           .weight(1f)
@@ -119,12 +123,22 @@ fun BackupSettingsCard(
           .clickable { onExportBackup() },
         contentAlignment = Alignment.Center,
       ) {
-        Text(
-          text = "📤 " + strings["backup_create_btn"].ifBlank { "Cadangkan" },
-          color = colors.onGradient,
-          fontWeight = FontWeight.Bold,
-          fontSize = 13.sp,
-        )
+        Row(
+          verticalAlignment = Alignment.CenterVertically,
+          horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+          ThemedIconView(
+            icon = themeSectionVisualIcon(theme, "export", "📤"),
+            tint = colors.onGradient,
+            size = 16.dp,
+          )
+          Text(
+            text = strings["backup_create_btn"].ifBlank { "Cadangkan" },
+            color = colors.onGradient,
+            fontWeight = FontWeight.Bold,
+            fontSize = 13.sp,
+          )
+        }
       }
 
       // Tombol Pulihkan
@@ -138,12 +152,22 @@ fun BackupSettingsCard(
           .clickable { filePickerLauncher.launch("application/json") },
         contentAlignment = Alignment.Center,
       ) {
-        Text(
-          text = "📥 " + strings["backup_restore_btn"].ifBlank { "Pulihkan" },
-          color = colors.accent,
-          fontWeight = FontWeight.Bold,
-          fontSize = 13.sp,
-        )
+        Row(
+          verticalAlignment = Alignment.CenterVertically,
+          horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+          ThemedIconView(
+            icon = themeSectionVisualIcon(theme, "import", "📥"),
+            tint = colors.accent,
+            size = 16.dp,
+          )
+          Text(
+            text = strings["backup_restore_btn"].ifBlank { "Pulihkan" },
+            color = colors.accent,
+            fontWeight = FontWeight.Bold,
+            fontSize = 13.sp,
+          )
+        }
       }
     }
   }

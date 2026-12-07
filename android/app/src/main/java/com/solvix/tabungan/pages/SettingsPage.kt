@@ -432,12 +432,22 @@ fun SettingsPage(
             .clickable { showResetConfirmDialog = true },
           contentAlignment = Alignment.Center,
         ) {
-          Text(
-            text = strings["settings_reset_btn"].ifBlank { "🗑️ Reset Data ke 0" },
-            color = colors.danger,
-            fontWeight = FontWeight.Bold,
-            fontSize = 13.sp,
-          )
+          Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+          ) {
+            ThemedIconView(
+              icon = themeSectionVisualIcon(LocalThemeName.current, "delete", "🗑️"),
+              tint = colors.danger,
+              size = 16.dp,
+            )
+            Text(
+              text = strings["settings_reset_btn"].ifBlank { "Reset Data ke 0" },
+              color = colors.danger,
+              fontWeight = FontWeight.Bold,
+              fontSize = 13.sp,
+            )
+          }
         }
       }
 

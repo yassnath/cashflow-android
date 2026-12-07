@@ -36,20 +36,28 @@ fun optionList(language: AppLanguage, list: OptionList): List<String> {
     } else {
       listOf("Salary", "Business", "Freelance", "Bonus", "Savings", "Investment", "Other")
     }
-    OptionList.IncomeChannels -> if (language == AppLanguage.ID) {
-      listOf("SeaBank", "Crypto", "Saham", "BCA", "Mandiri", "BNI", "BRI", "Cash", "E-Wallet", "Lainnya")
-    } else {
-      listOf("SeaBank", "Crypto", "Stocks", "BCA", "Mandiri", "BNI", "BRI", "Cash", "E-Wallet", "Other")
+    OptionList.IncomeChannels -> {
+      val otherLabel = if (language == AppLanguage.ID) "Lainnya" else "Other"
+      val options = if (language == AppLanguage.ID) {
+        listOf("SeaBank", "Crypto", "Saham", "BCA", "Mandiri", "BNI", "BRI", "Cash", "E-Wallet", otherLabel)
+      } else {
+        listOf("SeaBank", "Crypto", "Stocks", "BCA", "Mandiri", "BNI", "BRI", "Cash", "E-Wallet", otherLabel)
+      }
+      normalizeAccountOptions(options, otherLabel)
     }
     OptionList.ExpenseMethods -> if (language == AppLanguage.ID) {
       listOf("Transfer", "QRIS", "Cash", "Debit", "Kredit")
     } else {
       listOf("Transfer", "QRIS", "Cash", "Debit", "Credit")
     }
-    OptionList.ExpenseBanks -> if (language == AppLanguage.ID) {
-      listOf("SeaBank", "Crypto", "Saham", "BCA", "Mandiri", "BNI", "BRI", "DANA", "OVO", "GoPay", "ShopeePay", "Cash", "Lainnya")
-    } else {
-      listOf("SeaBank", "Crypto", "Stocks", "BCA", "Mandiri", "BNI", "BRI", "DANA", "OVO", "GoPay", "ShopeePay", "Cash", "Other")
+    OptionList.ExpenseBanks -> {
+      val otherLabel = if (language == AppLanguage.ID) "Lainnya" else "Other"
+      val options = if (language == AppLanguage.ID) {
+        listOf("SeaBank", "Crypto", "Saham", "BCA", "Mandiri", "BNI", "BRI", "DANA", "OVO", "GoPay", "ShopeePay", "Cash", otherLabel)
+      } else {
+        listOf("SeaBank", "Crypto", "Stocks", "BCA", "Mandiri", "BNI", "BRI", "DANA", "OVO", "GoPay", "ShopeePay", "Cash", otherLabel)
+      }
+      normalizeAccountOptions(options, otherLabel)
     }
   }
 }

@@ -98,7 +98,7 @@ fun DashboardBanner(
             .padding(horizontal = 10.dp, vertical = 5.dp),
         ) {
           Text(
-            text = if (isHealthy) "✓ " + strings["dashboard_net_positive"] else "! " + strings["dashboard_net_negative"],
+            text = if (isHealthy) strings["dashboard_net_positive"] else strings["dashboard_net_negative"],
             color = badgeColor,
             fontSize = 11.sp,
             fontWeight = FontWeight.SemiBold,

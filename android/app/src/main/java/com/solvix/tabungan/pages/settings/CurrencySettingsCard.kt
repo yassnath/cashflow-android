@@ -32,6 +32,9 @@ import com.solvix.tabungan.AppStrings
 import com.solvix.tabungan.CurrencyHelper
 import com.solvix.tabungan.LocalAppColors
 import com.solvix.tabungan.LocalStrings
+import com.solvix.tabungan.LocalThemeName
+import com.solvix.tabungan.ThemedIconView
+import com.solvix.tabungan.themeSectionVisualIcon
 
 @Composable
 fun CurrencySettingsCard(
@@ -135,13 +138,24 @@ fun CurrencySettingsCard(
           fontSize = 11.sp,
           color = colors.muted,
         )
+        val theme = LocalThemeName.current
         if (CurrencyHelper.lastUpdatedText != null) {
           val lastUpdateLabel = strings["currency_last_updated"].ifBlank { "Terakhir diperbarui" }
-          Text(
-            text = "🕒 $lastUpdateLabel: ${CurrencyHelper.lastUpdatedText}",
-            fontSize = 10.sp,
-            color = colors.muted,
-          )
+          Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+          ) {
+            ThemedIconView(
+              icon = themeSectionVisualIcon(theme, "clock", "🕒"),
+              tint = colors.muted,
+              size = 12.dp,
+            )
+            Text(
+              text = "$lastUpdateLabel: ${CurrencyHelper.lastUpdatedText}",
+              fontSize = 10.sp,
+              color = colors.muted,
+            )
+          }
         }
       }
     }
@@ -149,6 +163,7 @@ fun CurrencySettingsCard(
     Spacer(modifier = Modifier.height(8.dp))
 
     // Tombol refresh kurs online secara real-time
+    val theme = LocalThemeName.current
     Box(
       modifier = Modifier
         .fillMaxWidth()
@@ -160,16 +175,30 @@ fun CurrencySettingsCard(
         .padding(vertical = 8.dp),
       contentAlignment = Alignment.Center,
     ) {
-      Text(
-        text = if (CurrencyHelper.isUpdatingRates) {
-          "⏳ " + (strings["currency_updating"].ifBlank { "Mengambil Kurs Online..." })
-        } else {
-          "🔄 " + (strings["currency_refresh_btn"].ifBlank { "Perbarui Kurs Sekarang" })
-        },
-        fontSize = 12.sp,
-        fontWeight = FontWeight.SemiBold,
-        color = colors.accent,
-      )
+      Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+      ) {
+        ThemedIconView(
+          icon = themeSectionVisualIcon(
+            theme,
+            if (CurrencyHelper.isUpdatingRates) "clock" else "refresh",
+            if (CurrencyHelper.isUpdatingRates) "⏳" else "🔄",
+          ),
+          tint = colors.accent,
+          size = 14.dp,
+        )
+        Text(
+          text = if (CurrencyHelper.isUpdatingRates) {
+            strings["currency_updating"].ifBlank { "Mengambil Kurs Online..." }
+          } else {
+            strings["currency_refresh_btn"].ifBlank { "Perbarui Kurs Sekarang" }
+          },
+          fontSize = 12.sp,
+          fontWeight = FontWeight.SemiBold,
+          color = colors.accent,
+        )
+      }
     }
   }
 }

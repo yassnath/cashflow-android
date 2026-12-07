@@ -41,7 +41,7 @@ fun LoanSummaryCard(
         .padding(14.dp),
     ) {
       Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(text = strings["loan_my_debt"].ifBlank { "🔴 Hutang Saya" }, fontSize = 11.sp, color = colors.muted, fontWeight = FontWeight.SemiBold)
+        Text(text = strings["loan_my_debt"].ifBlank { "Hutang Saya" }, fontSize = 11.sp, color = colors.muted, fontWeight = FontWeight.SemiBold)
         Text(
           text = formatRupiah(totalDebtRemaining),
           fontSize = 15.sp,
@@ -66,7 +66,7 @@ fun LoanSummaryCard(
         .padding(14.dp),
     ) {
       Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(text = strings["loan_my_receivable"].ifBlank { "🟢 Piutang Saya" }, fontSize = 11.sp, color = colors.muted, fontWeight = FontWeight.SemiBold)
+        Text(text = strings["loan_my_receivable"].ifBlank { "Piutang Saya" }, fontSize = 11.sp, color = colors.muted, fontWeight = FontWeight.SemiBold)
         Text(
           text = formatRupiah(totalReceivableRemaining),
           fontSize = 15.sp,

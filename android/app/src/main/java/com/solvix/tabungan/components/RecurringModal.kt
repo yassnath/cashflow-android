@@ -26,6 +26,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -59,6 +60,13 @@ fun RecurringSubscriptionsModal(
   var items by remember { mutableStateOf(RecurringManager.getAll(context)) }
   var showAddForm by remember { mutableStateOf(false) }
   var toastMessage by remember { mutableStateOf<String?>(null) }
+
+  LaunchedEffect(toastMessage) {
+    if (toastMessage != null) {
+      kotlinx.coroutines.delay(2500)
+      toastMessage = null
+    }
+  }
 
   val configuration = LocalConfiguration.current
   val isSmallScreen = configuration.screenWidthDp < 360
@@ -132,7 +140,7 @@ fun RecurringSubscriptionsModal(
               }
               if (count > 0) {
                 onEntriesGenerated(generated)
-                val succMsg = strings["recurring_success_gen"].ifBlank { "transaksi rutin berhasil dicatat otomatis! ✨" }
+                val succMsg = strings["recurring_success_gen"].ifBlank { "transaksi rutin berhasil dicatat otomatis" }
                 toastMessage = "$count $succMsg"
               } else {
                 toastMessage = strings["recurring_already_gen"].ifBlank { "Semua transaksi rutin bulan ini sudah tercatat." }
@@ -157,7 +165,7 @@ fun RecurringSubscriptionsModal(
             )
           }
           Text(
-            text = strings["recurring_run_now"].ifBlank { "Jalankan ⚡" },
+            text = strings["recurring_run_now"].ifBlank { "Jalankan" },
             fontSize = 11.sp,
             fontWeight = FontWeight.Bold,
             color = colors.accent,

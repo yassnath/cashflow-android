@@ -27,8 +27,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.solvix.tabungan.AppCard
 import com.solvix.tabungan.LocalAppColors
+import com.solvix.tabungan.LocalThemeName
 import com.solvix.tabungan.MoneyEntry
+import com.solvix.tabungan.ThemedIconView
 import com.solvix.tabungan.formatRupiah
+import com.solvix.tabungan.isFormalTheme
+import com.solvix.tabungan.themeSectionVisualIcon
 import java.util.Calendar
 
 /**
@@ -62,30 +66,32 @@ fun DashboardBurnRateCard(
     netBalance - (avgDailyBurn * daysLeftInMonth)
   }
 
+  val theme = LocalThemeName.current
+  val formal = isFormalTheme(theme)
   // Tentukan status risiko finansial
   val (statusTitle, statusColor, statusBadge, statusMessage) = when {
     netBalance <= 0L -> BurnRateStatusInfo(
       "Saldo Menipis",
       Color(0xFFEF4444),
-      "🔴 RISIKO TINGGI",
+      if (formal) "RISIKO TINGGI" else "🔴 RISIKO TINGGI",
       "Saldo bersih Anda saat ini nol atau minus. Segera kurangi pengeluaran non-primer.",
     )
     runwayDays < 10 || projectedEndMonthBalance < 0L -> BurnRateStatusInfo(
       "Burn Rate Tinggi",
       Color(0xFFF59E0B),
-      "⚠️ PERHATIAN",
+      if (formal) "PERHATIAN" else "⚠️ PERHATIAN",
       "Dengan laju pengeluaran saat ini, saldo diproyeksikan bertahan sekitar $runwayDays hari lagi.",
     )
     runwayDays in 10..25 -> BurnRateStatusInfo(
       "Arus Kas Cukup",
       Color(0xFF3B82F6),
-      "🟡 WASPADA",
+      if (formal) "WASPADA" else "🟡 WASPADA",
       "Laju pengeluaran terkendali. Estimasi sisa saldo akhir bulan: ${formatRupiah(projectedEndMonthBalance)}.",
     )
     else -> BurnRateStatusInfo(
       "Arus Kas Sehat",
       Color(0xFF10B981),
-      "🟢 AMAN",
+      if (formal) "AMAN" else "🟢 AMAN",
       "Ketahanan saldo mencukupi lebih dari $runwayDays hari. Proyeksi akhir bulan sangat aman.",
     )
   }
@@ -108,7 +114,11 @@ fun DashboardBurnRateCard(
               .background(statusColor.copy(alpha = 0.15f)),
             contentAlignment = Alignment.Center,
           ) {
-            Text(text = "🔥", fontSize = 14.sp)
+            ThemedIconView(
+              icon = themeSectionVisualIcon(theme, "flame", "🔥"),
+              tint = statusColor,
+              size = 16.dp,
+            )
           }
           Column {
             Text(

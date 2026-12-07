@@ -23,6 +23,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.material3.Icon
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -30,6 +32,23 @@ import androidx.compose.ui.unit.sp
 @Composable
 fun StatRow(
   icon: String,
+  label: String,
+  value: String,
+  modifier: Modifier = Modifier,
+  accentColor: Color? = null,
+) {
+  StatRow(
+    icon = ThemedVisualIcon.ThemedBadge(icon),
+    label = label,
+    value = value,
+    modifier = modifier,
+    accentColor = accentColor,
+  )
+}
+
+@Composable
+fun StatRow(
+  icon: ThemedVisualIcon,
   label: String,
   value: String,
   modifier: Modifier = Modifier,
@@ -45,7 +64,11 @@ fun StatRow(
       .padding(12.dp),
     verticalAlignment = Alignment.CenterVertically,
   ) {
-    Text(text = icon, fontSize = 22.sp)
+    ThemedIconView(
+      icon = icon,
+      tint = accentColor ?: colors.accent,
+      size = 22.dp,
+    )
     Spacer(modifier = Modifier.width(12.dp))
     Column {
       Text(text = label, color = colors.muted, fontSize = 12.sp)
@@ -79,6 +102,7 @@ fun ThemeCard(
   active: Boolean,
   background: Color,
   modifier: Modifier = Modifier,
+  vectorIcon: ImageVector? = null,
   onClick: () -> Unit,
 ) {
   val colors = LocalAppColors.current
@@ -108,7 +132,16 @@ fun ThemeCard(
           .background(iconBg),
         contentAlignment = Alignment.Center,
       ) {
-        Text(text = emoji, fontSize = 20.sp)
+        if (vectorIcon != null) {
+          Icon(
+            imageVector = vectorIcon,
+            contentDescription = null,
+            tint = if (isDarkCard) Color.White else colors.accent,
+            modifier = Modifier.size(20.dp),
+          )
+        } else {
+          Text(text = emoji, fontSize = 20.sp)
+        }
       }
       Spacer(modifier = Modifier.width(12.dp))
       Text(

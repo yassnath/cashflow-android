@@ -233,7 +233,11 @@ fun HistoryPage(
           contentAlignment = Alignment.Center,
         ) {
           Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(text = "🔍", fontSize = 28.sp)
+            ThemedIconView(
+              icon = themeSectionVisualIcon(LocalThemeName.current, "search", "🔍"),
+              tint = colors.muted,
+              size = 32.dp,
+            )
             Spacer(modifier = Modifier.height(8.dp))
             Text(text = strings["history_empty_search"].ifBlank { "Tidak ada transaksi yang cocok" }, color = colors.text, fontWeight = FontWeight.Bold, fontSize = 14.sp)
             Text(text = strings["history_empty_search_desc"].ifBlank { "Coba ubah kriteria filter pada tombol di atas" }, color = colors.muted, fontSize = 12.sp)

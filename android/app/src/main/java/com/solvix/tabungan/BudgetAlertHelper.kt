@@ -50,7 +50,7 @@ object BudgetAlertHelper {
 
     val message = when {
       isExceeded -> "⚠️ Pengeluaran '$category' telah melampaui batas anggaran bulanan ($percentage%)!"
-      isNearLimit -> "⚡ Pengeluaran '$category' telah mencapai $percentage% dari anggaran bulanan."
+      isNearLimit -> "Pengeluaran '$category' telah mencapai $percentage% dari anggaran bulanan."
       else -> ""
     }
 

@@ -258,13 +258,21 @@ fun HistoryTopBar(
               )
             }
 
+            val theme = LocalThemeName.current
             DropdownMenu(
               expanded = showExportMenu,
               onDismissRequest = { showExportMenu = false },
               modifier = Modifier.background(colors.card),
             ) {
               DropdownMenuItem(
-                text = { Text("📄 Ekspor Dokumen PDF", fontSize = 13.sp, color = colors.text) },
+                leadingIcon = {
+                  ThemedIconView(
+                    icon = themeSectionVisualIcon(theme, "pdf", "📄"),
+                    tint = colors.accent,
+                    size = 18.dp,
+                  )
+                },
+                text = { Text("Ekspor Dokumen PDF", fontSize = 13.sp, color = colors.text) },
                 onClick = {
                   showExportMenu = false
                   val uri = HistoryExportHelper.exportToPdf(
@@ -276,7 +284,14 @@ fun HistoryTopBar(
                 },
               )
               DropdownMenuItem(
-                text = { Text("📊 Ekspor Excel / CSV", fontSize = 13.sp, color = colors.text) },
+                leadingIcon = {
+                  ThemedIconView(
+                    icon = themeSectionVisualIcon(theme, "csv", "📊"),
+                    tint = colors.accent,
+                    size = 18.dp,
+                  )
+                },
+                text = { Text("Ekspor Excel / CSV", fontSize = 13.sp, color = colors.text) },
                 onClick = {
                   showExportMenu = false
                   val uri = HistoryExportHelper.exportToCsv(
@@ -288,7 +303,14 @@ fun HistoryTopBar(
                 },
               )
               DropdownMenuItem(
-                text = { Text("📥 Impor dari File CSV", fontSize = 13.sp, color = colors.text) },
+                leadingIcon = {
+                  ThemedIconView(
+                    icon = themeSectionVisualIcon(theme, "import", "📥"),
+                    tint = colors.accent,
+                    size = 18.dp,
+                  )
+                },
+                text = { Text("Impor dari File CSV", fontSize = 13.sp, color = colors.text) },
                 onClick = {
                   showExportMenu = false
                   onImportCsv()

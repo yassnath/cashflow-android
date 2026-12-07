@@ -110,6 +110,7 @@ fun ReportPage(
     SectionTitle(icon = themePageVisualIcon(LocalThemeName.current, Page.Report), title = strings["section_report_title"])
 
     // Segmented Tab Pilihan Tampilan
+    val theme = LocalThemeName.current
     Row(
       modifier = Modifier
         .fillMaxWidth()
@@ -127,12 +128,22 @@ fun ReportPage(
           .padding(vertical = 8.dp),
         contentAlignment = Alignment.Center,
       ) {
-        Text(
-          text = "📊 " + strings["report_tab_analytics"].ifBlank { "Grafik & Tren" },
-          fontWeight = FontWeight.Bold,
-          fontSize = 12.sp,
-          color = if (reportTab == "analytics") colors.onGradient else colors.muted,
-        )
+        Row(
+          verticalAlignment = Alignment.CenterVertically,
+          horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+          ThemedIconView(
+            icon = themeSectionVisualIcon(theme, "bar", "📊"),
+            tint = if (reportTab == "analytics") colors.onGradient else colors.muted,
+            size = 16.dp,
+          )
+          Text(
+            text = strings["report_tab_analytics"].ifBlank { "Grafik & Tren" },
+            fontWeight = FontWeight.Bold,
+            fontSize = 12.sp,
+            color = if (reportTab == "analytics") colors.onGradient else colors.muted,
+          )
+        }
       }
 
       Box(
@@ -144,12 +155,22 @@ fun ReportPage(
           .padding(vertical = 8.dp),
         contentAlignment = Alignment.Center,
       ) {
-        Text(
-          text = "📅 " + strings["report_tab_calendar"].ifBlank { "Kalender Arus Kas" },
-          fontWeight = FontWeight.Bold,
-          fontSize = 12.sp,
-          color = if (reportTab == "calendar") colors.onGradient else colors.muted,
-        )
+        Row(
+          verticalAlignment = Alignment.CenterVertically,
+          horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+          ThemedIconView(
+            icon = themeSectionVisualIcon(theme, "calendar", "📅"),
+            tint = if (reportTab == "calendar") colors.onGradient else colors.muted,
+            size = 16.dp,
+          )
+          Text(
+            text = strings["report_tab_calendar"].ifBlank { "Kalender Arus Kas" },
+            fontWeight = FontWeight.Bold,
+            fontSize = 12.sp,
+            color = if (reportTab == "calendar") colors.onGradient else colors.muted,
+          )
+        }
       }
     }
 

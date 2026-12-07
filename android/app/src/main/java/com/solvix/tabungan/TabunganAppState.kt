@@ -63,11 +63,26 @@ class TabunganAppState(
   var pageFadeSeed by mutableIntStateOf(0)
   var toastVisible by mutableStateOf(false)
   var toastMessage by mutableStateOf("")
+  private var toastJob: kotlinx.coroutines.Job? = null
 
   var undoMessage by mutableStateOf("")
   var undoVisible by mutableStateOf(false)
   var onUndoAction: (() -> Unit)? = null
   private var undoJob: kotlinx.coroutines.Job? = null
+
+  fun showToast(message: String, durationMillis: Long = 2500L) {
+    toastJob?.cancel()
+    toastMessage = message
+    toastVisible = message.isNotBlank()
+    if (message.isBlank()) return
+    toastJob = scope.launch {
+      delay(durationMillis)
+      if (toastMessage == message) {
+        toastVisible = false
+        toastMessage = ""
+      }
+    }
+  }
 
   fun showUndo(message: String, onUndo: () -> Unit) {
     undoJob?.cancel()
@@ -176,7 +191,7 @@ class TabunganAppState(
       lastExpenseTotal = lastExpenseTotal, lastBalanceTotal = lastBalanceTotal,
       strings = strings, context = context, notify = notify,
       onTotalsUpdate = { inc, exp, bal -> lastIncomeTotal = inc; lastExpenseTotal = exp; lastBalanceTotal = bal },
-      onGoalReachEvent = { goalReachEvent = it }, onToast = { toastMessage = it; toastVisible = true },
+      onGoalReachEvent = { goalReachEvent = it }, onToast = { showToast(it) },
     )
   }
 
@@ -200,7 +215,7 @@ class TabunganAppState(
     userId = userId, authId = currentUser?.authId.orEmpty(),
     incomeEntries = incomeEntries, expenseEntries = expenseEntries, dreamEntries = dreamEntries,
     achievedGoalIds = achievedGoalIds, strings = strings, context = context,
-    onGoalReachEvent = { goalReachEvent = it }, onToast = { toastMessage = it; toastVisible = true },
+    onGoalReachEvent = { goalReachEvent = it }, onToast = { showToast(it) },
     transferEntries = transferEntries,
     loanEntries = loanEntries,
   )
@@ -300,7 +315,7 @@ class TabunganAppState(
         persistBiometricIdentity(user)
         loadLoanEntries(user.id); loadInsightsCache(user.id)
         scheduleGoalDeadlineWorker()
-        toastMessage = strings["login_success"]; toastVisible = true
+        showToast(strings["login_success"])
       },
       onAdminLogin = {
         enterAdminMode()
@@ -331,7 +346,7 @@ class TabunganAppState(
         persistBiometricIdentity(user)
         loadLoanEntries(user.id); loadInsightsCache(user.id)
         scheduleGoalDeadlineWorker()
-        toastMessage = strings["login_success"]; toastVisible = true
+        showToast(strings["login_success"])
       },
       onLoadData = { userId -> scope.launch { loadUserData(userId); refreshInsights(userId, insightsTimeframe) } },
     )

@@ -20,6 +20,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.solvix.tabungan.LocalAppColors
+import com.solvix.tabungan.LocalThemeName
+import com.solvix.tabungan.ThemedIconView
+import com.solvix.tabungan.themeSectionVisualIcon
 
 @Composable
 fun ReceiptAttachmentField(
@@ -55,7 +58,11 @@ fun ReceiptAttachmentField(
           verticalAlignment = Alignment.CenterVertically,
           horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-          Text(text = "📷", fontSize = 14.sp)
+          ThemedIconView(
+            icon = themeSectionVisualIcon(LocalThemeName.current, "camera", "📷"),
+            tint = colors.accent,
+            size = 16.dp,
+          )
           Text(
             text = pickLabel,
             fontSize = 12.sp,
@@ -79,7 +86,11 @@ fun ReceiptAttachmentField(
           verticalAlignment = Alignment.CenterVertically,
           horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-          Text(text = "📎", fontSize = 14.sp)
+          ThemedIconView(
+            icon = themeSectionVisualIcon(LocalThemeName.current, "attach", "📎"),
+            tint = colors.accent,
+            size = 16.dp,
+          )
           Text(
             text = attachedLabel,
             fontSize = 12.sp,

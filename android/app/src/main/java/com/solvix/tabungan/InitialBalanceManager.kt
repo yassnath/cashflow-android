@@ -25,6 +25,9 @@ object InitialBalanceManager {
     "Bank BNI",
     "Bank BSI",
     "Bank Jago",
+    "Bank Sinarmas",
+    "CIMB Niaga",
+    "Bank Permata",
     "SeaBank",
     "GoPay",
     "OVO",
@@ -50,7 +53,8 @@ object InitialBalanceManager {
         val key = keys.next()
         val amount = json.optLong(key, 0L)
         if (amount != 0L) {
-          result[key] = amount
+          val canonical = normalizeAccountName(key)
+          result[canonical] = (result[canonical] ?: 0L) + amount
         }
       }
     } catch (_: Exception) {
@@ -68,11 +72,11 @@ object InitialBalanceManager {
     scope: kotlinx.coroutines.CoroutineScope? = null,
   ) {
     val current = getInitialBalances(context).toMutableMap()
-    val trimmed = accountName.trim()
+    val canonical = normalizeAccountName(accountName)
     if (amount > 0L) {
-      current[trimmed] = amount
+      current[canonical] = amount
     } else {
-      current.remove(trimmed)
+      current.remove(canonical)
     }
     saveMap(context, current)
 
@@ -80,9 +84,9 @@ object InitialBalanceManager {
       val coroutineScope = scope ?: kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO)
       coroutineScope.launch(kotlinx.coroutines.Dispatchers.IO) {
         if (amount > 0L) {
-          SyncQueueManager.enqueueUpsertInitialBalance(context, userId, trimmed, amount)
+          SyncQueueManager.enqueueUpsertInitialBalance(context, userId, canonical, amount)
         } else {
-          SyncQueueManager.enqueueDeleteInitialBalance(context, userId, trimmed)
+          SyncQueueManager.enqueueDeleteInitialBalance(context, userId, canonical)
         }
         SyncQueueManager.processQueue(context)
       }
@@ -95,15 +99,15 @@ object InitialBalanceManager {
     userId: String = "",
     scope: kotlinx.coroutines.CoroutineScope? = null,
   ) {
-    val trimmed = accountName.trim()
+    val canonical = normalizeAccountName(accountName)
     val current = getInitialBalances(context).toMutableMap()
-    current.remove(trimmed)
+    current.remove(canonical)
     saveMap(context, current)
 
     if (userId.isNotBlank()) {
       val coroutineScope = scope ?: kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO)
       coroutineScope.launch(kotlinx.coroutines.Dispatchers.IO) {
-        SyncQueueManager.enqueueDeleteInitialBalance(context, userId, trimmed)
+        SyncQueueManager.enqueueDeleteInitialBalance(context, userId, canonical)
         SyncQueueManager.processQueue(context)
       }
     }
@@ -153,13 +157,20 @@ object InitialBalanceManager {
   }
 
   fun saveMap(context: Context, map: Map<String, Long>) {
+    val canonicalMap = mutableMapOf<String, Long>()
+    map.forEach { (rawName, amount) ->
+      val canonical = normalizeAccountName(rawName)
+      canonicalMap[canonical] = (canonicalMap[canonical] ?: 0L) + amount
+    }
     val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
     val json = JSONObject()
-    map.forEach { (k, v) ->
+    canonicalMap
+      .filterValues { it != 0L }
+      .forEach { (k, v) ->
       json.put(k, v)
     }
     prefs.edit { putString(KEY_INITIAL_BALANCES, json.toString()) }
-    balancesState.value = map
+    balancesState.value = canonicalMap.filterValues { it != 0L }
     versionState.intValue++
   }
 

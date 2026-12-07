@@ -126,7 +126,7 @@ fun ExpensePage(
         categoriesList = CategoryManager.getExpenseCategories(context)
       }
       method = entry.sourceOrMethod
-      bank = entry.channelOrBank
+      bank = normalizeAccountName(entry.channelOrBank)
       note = entry.note
       receiptUri = entry.receiptUri
       editingTime = extractTime(entry.date)
@@ -193,7 +193,7 @@ fun ExpensePage(
         val otherLabel = if (language == AppLanguage.ID) "Lainnya" else "Other"
         val baseBanks = optionList(language, OptionList.ExpenseBanks)
         val bankOptions = remember(baseBanks, customAccountsList) {
-          (baseBanks.filter { it != otherLabel } + customAccountsList + listOf(otherLabel)).distinct()
+          normalizeAccountOptions(baseBanks + customAccountsList, otherLabel)
         }
 
         AppDropdown(
@@ -271,12 +271,11 @@ fun ExpensePage(
             }
 
             val finalBank = if (bank == otherLabel && customBankInput.isNotBlank()) {
-              val trimmed = customBankInput.trim()
-              CustomAccountManager.addCustomAccount(context, trimmed)
+              val normalized = CustomAccountManager.addCustomAccount(context, customBankInput)
               customAccountsList = CustomAccountManager.getCustomAccounts(context)
-              trimmed
+              normalized
             } else {
-              bank
+              normalizeAccountName(bank)
             }
 
             val timeFallback = editingTime ?: nowJakartaTime()

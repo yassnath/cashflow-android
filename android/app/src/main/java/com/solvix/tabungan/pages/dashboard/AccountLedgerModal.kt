@@ -428,7 +428,7 @@ fun AccountLedgerModal(
                       )
                       if (item.entry.receiptUri.isNotBlank()) {
                         Text(
-                          text = "• Struk 📎",
+                          text = "• Lihat Struk",
                           fontSize = 10.sp,
                           color = colors.accent,
                           fontWeight = FontWeight.Bold,
@@ -464,7 +464,7 @@ fun AccountLedgerModal(
             onClick = onDismiss,
           )
           GradientButton(
-            text = "🔁 Transfer",
+            text = "Transfer",
             modifier = Modifier.weight(1f),
             onClick = {
               onDismiss()

@@ -194,6 +194,7 @@ private fun InsightCard(
         ) {
           Text(text = item.actionCta, color = colors.onGradient, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
         }
+        val theme = LocalThemeName.current
         Box(
           modifier = Modifier
             .size(44.dp)
@@ -202,7 +203,13 @@ private fun InsightCard(
             .border(1.dp, colors.cardBorder, CircleShape)
             .clickable { onThumbUp() },
           contentAlignment = Alignment.Center,
-        ) { Text("👍") }
+        ) {
+          ThemedIconView(
+            icon = themeSectionVisualIcon(theme, "thumb_up", "👍"),
+            tint = colors.accent,
+            size = 18.dp,
+          )
+        }
         Box(
           modifier = Modifier
             .size(44.dp)
@@ -211,7 +218,13 @@ private fun InsightCard(
             .border(1.dp, colors.cardBorder, CircleShape)
             .clickable { onThumbDown() },
           contentAlignment = Alignment.Center,
-        ) { Text("👎") }
+        ) {
+          ThemedIconView(
+            icon = themeSectionVisualIcon(theme, "thumb_down", "👎"),
+            tint = colors.muted,
+            size = 18.dp,
+          )
+        }
       }
     }
   }

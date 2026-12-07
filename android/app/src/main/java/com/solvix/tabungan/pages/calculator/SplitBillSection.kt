@@ -311,7 +311,7 @@ fun SplitBillSection(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
       ) {
         GhostButton(
-          text = strings["split_bill_copy"].ifBlank { "📋 Salin Info" },
+          text = strings["split_bill_copy"].ifBlank { "Salin Info" },
           modifier = Modifier.weight(1f),
           onClick = {
             val textToCopy = """
@@ -330,7 +330,7 @@ fun SplitBillSection(
         )
 
         GradientButton(
-          text = strings["split_bill_record"].ifBlank { "📥 Catat Bagian Saya" },
+          text = strings["split_bill_record"].ifBlank { "Catat Bagian Saya" },
           modifier = Modifier.weight(1f),
           enabled = perPerson > 0L,
           onClick = {
